@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ModelViz — Semantic Model Visualizer
+
+A Next.js web application that parses Power BI / Microsoft Fabric Semantic Model `.zip` archives and renders interactive diagrams.
+
+## Features (Phase 1)
+
+- **Upload & Validation** — Drag-and-drop `.zip` upload with structural validation (checks for `.SemanticModel/` directory, `model.tmdl`, `relationships.tmdl`, and table definitions)
+- **TMDL Parser** — Comprehensive deterministic parser for all TMDL file types: tables, columns, measures, relationships, expressions, roles, and model metadata
+- **Data Source Classification** — Automatic detection of Import, DirectQuery, Direct Lake, and Composite/Mixed Mode configurations
+- **Model Summary** — Interactive dashboard showing table counts, measure counts, column counts, relationships, and RLS roles
+- **AI Architecture Summary** — GPT-4.1-mini powered natural-language analysis of the model architecture (server-side API route)
+- **Reduce to Semantics** — Toggle to obfuscate sensitive column names, measures, and expressions for safe sharing
+- **RLS Visualization** — Display of Row-Level Security roles and their filter expressions
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
+- **Diagram Rendering:** React Flow (`@xyflow/react`) + dagre (Phase 2+)
+- **File Handling:** Client-side zip extraction via `jszip`
+- **Notifications:** `sonner` toast notifications
+- **AI:** OpenAI SDK (GPT-4.1-mini via server-side API route)
+- **Analytics:** `@vercel/analytics`
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a `.env.local` file with your OpenAI API key:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+OPENAI_API_KEY=sk-...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Testing
 
-## Learn More
+A sample archive is included at `public/examples/Sales_Cube_DEV.SemanticModel_WithRLS.zip`.
 
-To learn more about Next.js, take a look at the following resources:
+Expected parse results:
+- 15 tables, 98 measures, 275 columns
+- 14 relationships
+- 2 RLS roles (Branch Manager, Sales Rep)
+- Data source: Direct Lake (OneLake)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Roadmap
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phase 2:** TMDL Parser refinements
+- **Phase 3:** ERD diagram (React Flow + dagre)
+- **Phase 4:** Star schema + data source lineage diagrams
+- **Phase 5:** Polish, RLS visualization, export, dark/light theme toggle
