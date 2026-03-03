@@ -1,10 +1,12 @@
 // src/app/analyze/page.tsx
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, lazy, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useModel } from "@/context/ModelContext";
 import { buildModelMetadataForLLM } from "@/lib/openai-client";
+
+const ERDWrapper = lazy(() => import("@/components/diagrams/ERDWrapper"));
 
 function Badge({ children, variant = "default" }: { children: React.ReactNode; variant?: "default" | "blue" | "green" | "amber" | "red" }) {
   const colors = {
@@ -381,18 +383,27 @@ export default function AnalyzePage() {
           </div>
         </section>
 
-        {/* Placeholder sections for future phases */}
-        <section>
-          <h2 className="text-xl font-semibold text-white mb-4">Diagrams</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
-              <div className="text-gray-600 mb-2">
-                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-                </svg>
+        {/* ERD Diagram */}
+        <section id="erd">
+          <h2 className="text-xl font-semibold text-white mb-4">Entity Relationship Diagram</h2>
+          <Suspense
+            fallback={
+              <div className="w-full h-[700px] bg-gray-950 rounded-xl border border-gray-800 flex items-center justify-center">
+                <div className="flex items-center gap-3 text-gray-400">
+                  <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                  <span className="text-sm">Loading ERD diagram...</span>
+                </div>
               </div>
-              <p className="text-sm text-gray-500">ERD — Coming in Phase 3</p>
-            </div>
+            }
+          >
+            <ERDWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
+          </Suspense>
+        </section>
+
+        {/* Placeholder for future diagrams */}
+        <section>
+          <h2 className="text-xl font-semibold text-white mb-4">More Diagrams</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
               <div className="text-gray-600 mb-2">
                 <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -400,6 +411,14 @@ export default function AnalyzePage() {
                 </svg>
               </div>
               <p className="text-sm text-gray-500">Star Schema — Coming in Phase 4</p>
+            </div>
+            <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
+              <div className="text-gray-600 mb-2">
+                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <p className="text-sm text-gray-500">Data Lineage — Coming in Phase 5</p>
             </div>
           </div>
         </section>
