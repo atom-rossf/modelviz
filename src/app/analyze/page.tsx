@@ -9,6 +9,7 @@ import { buildModelMetadataForLLM } from "@/lib/openai-client";
 const ERDWrapper = lazy(() => import("@/components/diagrams/ERDWrapper"));
 const StarSchemaWrapper = lazy(() => import("@/components/diagrams/StarSchemaWrapper"));
 const DataSourcesWrapper = lazy(() => import("@/components/diagrams/DataSourcesWrapper"));
+const RLSWrapper = lazy(() => import("@/components/diagrams/RLSWrapper"));
 
 /* ------------------------------------------------------------------ */
 /*  Shared UI helpers                                                  */
@@ -105,6 +106,21 @@ const DIAGRAM_TABS = [
           strokeLinejoin="round"
           strokeWidth={1.5}
           d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "rls-roles",
+    label: "RLS Roles",
+    anchor: "rls-roles",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
         />
       </svg>
     ),
@@ -534,6 +550,17 @@ export default function AnalyzePage() {
                 </p>
                 <Suspense fallback={<DiagramLoadingFallback label="Data Sources diagram" />}>
                   <DataSourcesWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
+                </Suspense>
+              </div>
+            )}
+
+            {activeDiagramTab === "rls-roles" && (
+              <div>
+                <p className="text-sm text-gray-500 mb-3">
+                  Row-Level Security filter flow — shows how RLS roles filter tables and propagate through relationship chains.
+                </p>
+                <Suspense fallback={<DiagramLoadingFallback label="RLS Roles diagram" />}>
+                  <RLSWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
                 </Suspense>
               </div>
             )}
