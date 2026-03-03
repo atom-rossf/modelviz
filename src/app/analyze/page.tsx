@@ -7,28 +7,113 @@ import { useModel } from "@/context/ModelContext";
 import { buildModelMetadataForLLM } from "@/lib/openai-client";
 
 const ERDWrapper = lazy(() => import("@/components/diagrams/ERDWrapper"));
+const StarSchemaWrapper = lazy(() => import("@/components/diagrams/StarSchemaWrapper"));
+const DataSourcesWrapper = lazy(() => import("@/components/diagrams/DataSourcesWrapper"));
 
-function Badge({ children, variant = "default" }: { children: React.ReactNode; variant?: "default" | "blue" | "green" | "amber" | "red" }) {
+/* ------------------------------------------------------------------ */
+/*  Shared UI helpers                                                  */
+/* ------------------------------------------------------------------ */
+
+function Badge({
+  children,
+  variant = "default",
+}: {
+  children: React.ReactNode;
+  variant?: "default" | "blue" | "green" | "amber" | "red" | "indigo";
+}) {
   const colors = {
     default: "bg-gray-700 text-gray-200",
     blue: "bg-blue-900/60 text-blue-300 border border-blue-700/50",
     green: "bg-emerald-900/60 text-emerald-300 border border-emerald-700/50",
     amber: "bg-amber-900/60 text-amber-300 border border-amber-700/50",
     red: "bg-red-900/60 text-red-300 border border-red-700/50",
+    indigo: "bg-indigo-900/60 text-indigo-300 border border-indigo-700/50",
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${colors[variant]}`}>
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${colors[variant]}`}
+    >
       {children}
     </span>
   );
 }
 
-function dataSourceBadgeVariant(mode: string): "blue" | "green" | "amber" | "red" {
-  if (mode.includes("Direct Lake")) return "green";
-  if (mode.includes("DirectQuery") || mode.includes("DQ")) return "blue";
-  if (mode.includes("Import")) return "amber";
+function dataSourceBadgeVariant(
+  mode: string
+): "blue" | "green" | "amber" | "red" {
+  if (mode.includes("Direct Lake") || mode.includes("directLake")) return "green";
+  if (mode.includes("DirectQuery") || mode.includes("DQ") || mode.includes("directQuery")) return "blue";
+  if (mode.includes("Import") || mode.includes("import")) return "amber";
   return "red";
 }
+
+function DiagramLoadingFallback({ label }: { label: string }) {
+  return (
+    <div className="w-full h-[700px] bg-gray-950 rounded-xl border border-gray-800 flex items-center justify-center">
+      <div className="flex items-center gap-3 text-gray-400">
+        <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <span className="text-sm">Loading {label}...</span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tab definitions                                                    */
+/* ------------------------------------------------------------------ */
+
+const DIAGRAM_TABS = [
+  {
+    id: "erd",
+    label: "ERD",
+    anchor: "erd",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"
+        />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 7h4m-2-2v14" />
+      </svg>
+    ),
+  },
+  {
+    id: "star-schema",
+    label: "Star Schema",
+    anchor: "star-schema",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "data-sources",
+    label: "Data Sources",
+    anchor: "data-sources",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"
+        />
+      </svg>
+    ),
+  },
+] as const;
+
+/* ------------------------------------------------------------------ */
+/*  Page component                                                     */
+/* ------------------------------------------------------------------ */
 
 export default function AnalyzePage() {
   const router = useRouter();
@@ -36,6 +121,8 @@ export default function AnalyzePage() {
     parsedModel,
     reduceToSemantics,
     setReduceToSemantics,
+    activeDiagramTab,
+    setActiveDiagramTab,
     aiSummary,
     setAiSummary,
     aiSummaryLoading,
@@ -82,7 +169,15 @@ export default function AnalyzePage() {
     return null;
   }
 
-  const { platform, tables, relationships, roles, stats, dataSourceMode, dataSourceTarget } = parsedModel;
+  const {
+    platform,
+    tables,
+    relationships,
+    roles,
+    stats,
+    dataSourceMode,
+    dataSourceTarget,
+  } = parsedModel;
 
   // Obfuscation helpers
   const displayTableName = (name: string, idx: number) =>
@@ -109,9 +204,7 @@ export default function AnalyzePage() {
             <h1 className="text-lg font-semibold text-white">
               Model<span className="text-blue-500">Viz</span>
             </h1>
-            <span className="text-sm text-gray-500">
-              {platform.displayName}
-            </span>
+            <span className="text-sm text-gray-500">{platform.displayName}</span>
           </div>
 
           {/* Reduce to Semantics Toggle */}
@@ -270,10 +363,7 @@ export default function AnalyzePage() {
                 <h3 className="text-sm font-medium text-gray-300 mb-3">Row-Level Security Roles</h3>
                 <div className="space-y-3">
                   {roles.map((role) => (
-                    <div
-                      key={role.name}
-                      className="bg-gray-800/50 rounded-lg p-4"
-                    >
+                    <div key={role.name} className="bg-gray-800/50 rounded-lg p-4">
                       <div className="flex items-center gap-2 mb-2">
                         <Badge variant="red">{reduceToSemantics ? "Role" : role.name}</Badge>
                         <span className="text-xs text-gray-500">
@@ -285,14 +375,10 @@ export default function AnalyzePage() {
                         return (
                           <div key={tp.tableName} className="ml-4 text-xs text-gray-400">
                             <span className="font-mono text-gray-300">
-                              {reduceToSemantics
-                                ? `Table_${tableIdx + 1}`
-                                : tp.tableName}
+                              {reduceToSemantics ? `Table_${tableIdx + 1}` : tp.tableName}
                             </span>
                             {!reduceToSemantics && (
-                              <span className="ml-2 text-gray-500">
-                                = {tp.filterExpression}
-                              </span>
+                              <span className="ml-2 text-gray-500">= {tp.filterExpression}</span>
                             )}
                           </div>
                         );
@@ -310,7 +396,7 @@ export default function AnalyzePage() {
                 <div className="space-y-2">
                   {tables
                     .filter((t) => t.columns.length > 0)
-                    .map((t, tIdx) => (
+                    .map((t) => (
                       <details key={t.name} className="group">
                         <summary className="cursor-pointer text-sm text-gray-400 hover:text-gray-200 py-1">
                           <span className="font-mono">{t.name}</span>
@@ -331,9 +417,13 @@ export default function AnalyzePage() {
                             <tbody className="text-gray-400">
                               {t.columns.map((c, cIdx) => (
                                 <tr key={c.name} className="border-b border-gray-800/30">
-                                  <td className="py-1 pr-3 font-mono">{displayColumnName(c.name, cIdx)}</td>
+                                  <td className="py-1 pr-3 font-mono">
+                                    {displayColumnName(c.name, cIdx)}
+                                  </td>
                                   <td className="py-1 pr-3">{c.dataType || "—"}</td>
-                                  <td className="py-1 pr-3 font-mono text-gray-500">{c.sourceColumn || "—"}</td>
+                                  <td className="py-1 pr-3 font-mono text-gray-500">
+                                    {c.sourceColumn || "—"}
+                                  </td>
                                   <td className="py-1">{c.isHidden ? "yes" : ""}</td>
                                 </tr>
                               ))}
@@ -383,43 +473,70 @@ export default function AnalyzePage() {
           </div>
         </section>
 
-        {/* ERD Diagram */}
-        <section id="erd">
-          <h2 className="text-xl font-semibold text-white mb-4">Entity Relationship Diagram</h2>
-          <Suspense
-            fallback={
-              <div className="w-full h-[700px] bg-gray-950 rounded-xl border border-gray-800 flex items-center justify-center">
-                <div className="flex items-center gap-3 text-gray-400">
-                  <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                  <span className="text-sm">Loading ERD diagram...</span>
-                </div>
-              </div>
-            }
-          >
-            <ERDWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
-          </Suspense>
-        </section>
+        {/* ============================================================ */}
+        {/*  Diagrams Section with Tab Navigation                        */}
+        {/* ============================================================ */}
+        <section id="diagrams">
+          <h2 className="text-xl font-semibold text-white mb-4">Diagrams</h2>
 
-        {/* Placeholder for future diagrams */}
-        <section>
-          <h2 className="text-xl font-semibold text-white mb-4">More Diagrams</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
-              <div className="text-gray-600 mb-2">
-                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                </svg>
+          {/* Tab Bar */}
+          <div className="flex items-center gap-1 mb-4 bg-gray-900 border border-gray-800 rounded-lg p-1 w-fit">
+            {DIAGRAM_TABS.map((tab) => {
+              const isActive = activeDiagramTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveDiagramTab(tab.id)}
+                  className={`
+                    flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
+                    ${
+                      isActive
+                        ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                        : "text-gray-400 hover:text-gray-200 hover:bg-gray-800"
+                    }
+                  `}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab Content */}
+          <div id={activeDiagramTab}>
+            {activeDiagramTab === "erd" && (
+              <div>
+                <p className="text-sm text-gray-500 mb-3">
+                  Full entity-relationship diagram showing all tables, columns, data types, and relationships.
+                </p>
+                <Suspense fallback={<DiagramLoadingFallback label="ERD diagram" />}>
+                  <ERDWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
+                </Suspense>
               </div>
-              <p className="text-sm text-gray-500">Star Schema — Coming in Phase 4</p>
-            </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
-              <div className="text-gray-600 mb-2">
-                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
+            )}
+
+            {activeDiagramTab === "star-schema" && (
+              <div>
+                <p className="text-sm text-gray-500 mb-3">
+                  High-level star/snowflake schema view — tables classified by role (fact, dimension, bridge, measure, utility).
+                </p>
+                <Suspense fallback={<DiagramLoadingFallback label="Star Schema diagram" />}>
+                  <StarSchemaWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
+                </Suspense>
               </div>
-              <p className="text-sm text-gray-500">Data Lineage — Coming in Phase 5</p>
-            </div>
+            )}
+
+            {activeDiagramTab === "data-sources" && (
+              <div>
+                <p className="text-sm text-gray-500 mb-3">
+                  Data pipeline view — shows how data flows from sources through expressions into tables.
+                </p>
+                <Suspense fallback={<DiagramLoadingFallback label="Data Sources diagram" />}>
+                  <DataSourcesWrapper model={parsedModel} reduceToSemantics={reduceToSemantics} />
+                </Suspense>
+              </div>
+            )}
           </div>
         </section>
       </div>

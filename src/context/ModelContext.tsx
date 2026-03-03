@@ -29,14 +29,14 @@ const ModelContext = createContext<ModelContextValue | null>(null);
 export function ModelProvider({ children }: { children: ReactNode }) {
   const [parsedModel, setParsedModel] = useState<ParsedModel | null>(null);
   const [reduceToSemantics, setReduceToSemantics] = useState(false);
-  const [activeDiagramTab, setActiveDiagramTab] = useState("summary");
+  const [activeDiagramTab, setActiveDiagramTab] = useState("erd");
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false);
 
   const clearModel = useCallback(() => {
     setParsedModel(null);
     setReduceToSemantics(false);
-    setActiveDiagramTab("summary");
+    setActiveDiagramTab("erd");
     setAiSummary(null);
     setAiSummaryLoading(false);
   }, []);
