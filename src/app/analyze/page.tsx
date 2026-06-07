@@ -1,10 +1,9 @@
 // src/app/analyze/page.tsx
 "use client";
 
-import { useEffect, useCallback, lazy, Suspense } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useModel } from "@/context/ModelContext";
-import { buildModelMetadataForLLM } from "@/lib/openai-client";
 
 const ERDWrapper = lazy(() => import("@/components/diagrams/ERDWrapper"));
 const StarSchemaWrapper = lazy(() => import("@/components/diagrams/StarSchemaWrapper"));
@@ -139,10 +138,6 @@ export default function AnalyzePage() {
     setReduceToSemantics,
     activeDiagramTab,
     setActiveDiagramTab,
-    aiSummary,
-    setAiSummary,
-    aiSummaryLoading,
-    setAiSummaryLoading,
   } = useModel();
 
   // Redirect if no model loaded
@@ -152,34 +147,6 @@ export default function AnalyzePage() {
     }
   }, [parsedModel, router]);
 
-  // Fetch AI summary on mount
-  const fetchAiSummary = useCallback(async () => {
-    if (!parsedModel || aiSummary || aiSummaryLoading) return;
-    setAiSummaryLoading(true);
-    try {
-      const metadata = buildModelMetadataForLLM(parsedModel);
-      const res = await fetch("/api/summarize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modelMetadata: metadata }),
-      });
-      const data = await res.json();
-      if (data.summary) {
-        setAiSummary(data.summary);
-      } else if (data.error) {
-        setAiSummary(`[AI summary unavailable: ${data.error}]`);
-      }
-    } catch (err) {
-      console.error("Failed to fetch AI summary:", err);
-      setAiSummary("[AI summary unavailable — could not reach the API]");
-    } finally {
-      setAiSummaryLoading(false);
-    }
-  }, [parsedModel, aiSummary, aiSummaryLoading, setAiSummary, setAiSummaryLoading]);
-
-  useEffect(() => {
-    fetchAiSummary();
-  }, [fetchAiSummary]);
 
   if (!parsedModel) {
     return null;
@@ -462,29 +429,6 @@ export default function AnalyzePage() {
                     ))}
                 </div>
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* AI Summary */}
-        <section>
-          <h2 className="text-xl font-semibold text-white mb-4">AI Architecture Summary</h2>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-            {aiSummaryLoading ? (
-              <div className="flex items-center gap-3 text-gray-400">
-                <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm">Generating architecture summary...</span>
-              </div>
-            ) : aiSummary ? (
-              <div className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
-                {reduceToSemantics
-                  ? "[AI summary hidden in Reduce to Semantics mode]"
-                  : aiSummary}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500">
-                AI summary will appear here once generated.
-              </p>
             )}
           </div>
         </section>

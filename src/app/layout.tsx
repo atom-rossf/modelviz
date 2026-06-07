@@ -1,7 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "sonner";
 import { ModelProvider } from "@/context/ModelContext";
 import "./globals.css";
@@ -34,7 +33,6 @@ export default function RootLayout({
           richColors
           closeButton
         />
-        <Analytics />
       </body>
     </html>
   );

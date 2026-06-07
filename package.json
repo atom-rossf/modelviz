@@ -9,12 +9,10 @@
   },
   "dependencies": {
     "@types/dagre": "^0.7.54",
-    "@vercel/analytics": "^1.6.1",
     "@xyflow/react": "^12.10.1",
     "dagre": "^0.8.5",
     "jszip": "^3.10.1",
     "next": "16.1.6",
-    "openai": "^6.25.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "sonner": "^2.0.7"

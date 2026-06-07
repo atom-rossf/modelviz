@@ -17,10 +17,6 @@ interface ModelContextValue {
   setReduceToSemantics: (v: boolean) => void;
   activeDiagramTab: string;
   setActiveDiagramTab: (tab: string) => void;
-  aiSummary: string | null;
-  setAiSummary: (summary: string | null) => void;
-  aiSummaryLoading: boolean;
-  setAiSummaryLoading: (loading: boolean) => void;
   clearModel: () => void;
 }
 
@@ -30,15 +26,11 @@ export function ModelProvider({ children }: { children: ReactNode }) {
   const [parsedModel, setParsedModel] = useState<ParsedModel | null>(null);
   const [reduceToSemantics, setReduceToSemantics] = useState(false);
   const [activeDiagramTab, setActiveDiagramTab] = useState("erd");
-  const [aiSummary, setAiSummary] = useState<string | null>(null);
-  const [aiSummaryLoading, setAiSummaryLoading] = useState(false);
 
   const clearModel = useCallback(() => {
     setParsedModel(null);
     setReduceToSemantics(false);
     setActiveDiagramTab("erd");
-    setAiSummary(null);
-    setAiSummaryLoading(false);
   }, []);
 
   return (
@@ -50,10 +42,6 @@ export function ModelProvider({ children }: { children: ReactNode }) {
         setReduceToSemantics,
         activeDiagramTab,
         setActiveDiagramTab,
-        aiSummary,
-        setAiSummary,
-        aiSummaryLoading,
-        setAiSummaryLoading,
         clearModel,
       }}
     >
