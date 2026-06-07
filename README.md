@@ -2,7 +2,7 @@
 
 A Next.js web application that parses Power BI / Microsoft Fabric Semantic Model `.zip` archives and renders interactive diagrams.
 
-## Features (Phase 1)
+## Features
 
 - **Upload & Validation** — Drag-and-drop `.zip` upload with structural validation (checks for `.SemanticModel/` directory, `model.tmdl`, `relationships.tmdl`, and table definitions)
 - **TMDL Parser** — Comprehensive deterministic parser for all TMDL file types: tables, columns, measures, relationships, expressions, roles, and model metadata
@@ -15,7 +15,7 @@ A Next.js web application that parses Power BI / Microsoft Fabric Semantic Model
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
-- **Diagram Rendering:** React Flow (`@xyflow/react`) + dagre (Phase 2+)
+- **Diagram Rendering:** React Flow (`@xyflow/react`) + dagre 
 - **File Handling:** Client-side zip extraction via `jszip`
 - **Notifications:** `sonner` toast notifications
 - **AI:** OpenAI SDK (GPT-4.1-mini via server-side API route)
