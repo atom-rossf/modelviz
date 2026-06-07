@@ -33,20 +33,3 @@ Create a `.env.local` file with your OpenAI API key:
 ```
 OPENAI_API_KEY=sk-...
 ```
-
-## Testing
-
-A sample archive is included at `public/examples/Sales_Cube_DEV.SemanticModel_WithRLS.zip`.
-
-Expected parse results:
-- 15 tables, 98 measures, 275 columns
-- 14 relationships
-- 2 RLS roles (Branch Manager, Sales Rep)
-- Data source: Direct Lake (OneLake)
-
-## Roadmap
-
-- **Phase 2:** TMDL Parser refinements
-- **Phase 3:** ERD diagram (React Flow + dagre)
-- **Phase 4:** Star schema + data source lineage diagrams
-- **Phase 5:** Polish, RLS visualization, export, dark/light theme toggle
